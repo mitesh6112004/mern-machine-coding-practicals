@@ -20,6 +20,7 @@ Each practical follows a clean **Industrial MVC + Middleware** architecture with
 | :--- | :--- | :--- | :--- |
 | **01** | [**Secure JWT Authentication & RBAC System**](./01-secure-jwt-rbac-auth) | Dual-Token Flow (Access + `httpOnly` Cookie Refresh Token), Token Rotation & Reuse Detection, Instant Session Revocation (`tokenVersion`), SHA-256 Hashed DB Tokens, Role-Based Access Control (`user`/`admin`), Rate Limiting & Helmet | ✅ **Completed** |
 | `02` | [Advanced Product Catalog API](./02-advanced-product-catalog-api) | Search, Multi-Filter, Whitelisted Sorting, Pagination & DB Indexing | ✅ Completed |
+| `03` | [Cart & Order Checkout API](./03-cart-order-checkout-api) | Atomic Stock Deduction, Compensating Rollback & Server-Side Pricing | 🚧 In Progress |
 
 ---
 
@@ -38,6 +39,12 @@ Each practical follows a clean **Industrial MVC + Middleware** architecture with
 4. **MongoDB Indexing & `.lean()` Optimization:** Uses compound (`{ category: 1, price: 1 }`) and text indexes for fast filtering, paired with `.lean()` queries to bypass Mongoose hydration overhead and return lightweight JSON objects.
 
 ---
+
+## 🛒 Practical #03: Concurrency & Checkout Architecture Highlights
+1. **Race-Condition Free Stock Deduction:** Uses atomic conditional updates (`findOneAndUpdate` with `stock: { $gte: quantity }`) instead of read-then-write queries, preventing inventory overselling under concurrent checkout requests.
+2. **Compensating Rollback Protection:** Automatically restores already-deducted inventory (`rollbackStock`) if a multi-item checkout fails midway due to insufficient stock on a subsequent item.
+3. **Zero-Trust Server-Side Pricing:** Ignores client-sent prices during cart calculations and order creation, fetching authoritative product prices directly from MongoDB to build immutable order snapshots.
+4. **Order Lifecycle & Inventory Restoration:** Cancelling a `CONFIRMED` order atomically restores all item quantities back to product inventory while blocking cancellation for `SHIPPED` or `DELIVERED` orders.
 
 ## ⚙️ How to Run Locally
 
