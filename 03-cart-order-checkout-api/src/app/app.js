@@ -1,5 +1,6 @@
 import express from "express";
 import Product from "../models/Product.js";
+import cartRoutes from "../routes/cartRoutes.js";
 
 const app = express();
 
@@ -12,5 +13,7 @@ app.get("/api/products", async(req,res)=>{
         data: products
     })
 })
+
+app.use("/api/cart", cartRoutes);
 
 export default app;
