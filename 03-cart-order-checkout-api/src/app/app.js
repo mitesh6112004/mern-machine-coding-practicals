@@ -16,4 +16,8 @@ app.get("/api/products", async(req,res)=>{
 
 app.use("/api/cart", cartRoutes);
 
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: "Route not found" });
+});
+
 export default app;
