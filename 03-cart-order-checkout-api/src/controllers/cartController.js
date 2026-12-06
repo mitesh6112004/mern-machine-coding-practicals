@@ -89,37 +89,37 @@ export const getCart = async (req, res) => {
   }
 };
 
-export const updateCartItem = async (req,res) => {
+export const updateCartItem = async (req, res) => {
   try {
-    const { userId , productId } = req.params;
-    const { quantity } = req.body ;
+    const { userId, productId } = req.params;
+    const { quantity } = req.body;
 
-    const cart = await Cart.findOne({userId});
+    const cart = await Cart.findOne({ userId });
 
-    if(!cart){
+    if (!cart) {
       return res.status(404).json({
-        success : false, 
-        message: "Cart not found"
+        success: false,
+        message: "Cart not found",
       });
     }
 
     const item = cart.items.find((i) => i.product.toString() === productId);
-    if(!item) {
+    if (!item) {
       return res.status(404).json({
-        success : false,
-        message : "Item not in cart"
+        success: false,
+        message: "Item not in cart",
       });
     }
 
-    if(Number(quantity) <= 0) {
-      cart.items = cart.items.filter((i) => i.product.toString() !==productId);
-    }else {
-      const product =  await Product.findById(productId);
-      if(product && Number(quantity) > product.stock) {
+    if (Number(quantity) <= 0) {
+      cart.items = cart.items.filter((i) => i.product.toString() !== productId);
+    } else {
+      const product = await Product.findById(productId);
+      if (product && Number(quantity) > product.stock) {
         return res.status(400).json({
           success: false,
-          message : `Only ${product.stock} left in stock`
-        })
+          message: `Only ${product.stock} left in stock`,
+        });
       }
       item.quantity = Number(quantity);
     }
@@ -131,7 +131,29 @@ export const updateCartItem = async (req,res) => {
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: error.message
-    })
+      message: error.message,
+    });
   }
-}
+};
+
+export const removeCartItem = async (req, res) => {
+  try {
+    const { userId, productId } = req.params;
+
+    const cart = await Cart.findOne({ userId });
+    if (!cart) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Cart not found" });
+    }
+
+    cart.items = cart.items.filter((i) => i.product.toString() !== productId);
+
+    await cart.save();
+    await cart.populate("items.product", "name price stock");
+
+    return res.status(200).json({ success: true, data: cart });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
