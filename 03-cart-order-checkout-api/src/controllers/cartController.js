@@ -88,3 +88,50 @@ export const getCart = async (req, res) => {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
+
+export const updateCartItem = async (req,res) => {
+  try {
+    const { userId , productId } = req.params;
+    const { quantity } = req.body ;
+
+    const cart = await Cart.findOne({userId});
+
+    if(!cart){
+      return res.status(404).json({
+        success : false, 
+        message: "Cart not found"
+      });
+    }
+
+    const item = cart.items.find((i) => i.product.toString() === productId);
+    if(!item) {
+      return res.status(404).json({
+        success : false,
+        message : "Item not in cart"
+      });
+    }
+
+    if(Number(quantity) <= 0) {
+      cart.items = cart.items.filter((i) => i.product.toString() !==productId);
+    }else {
+      const product =  await Product.findById(productId);
+      if(product && Number(quantity) > product.stock) {
+        return res.status(400).json({
+          success: false,
+          message : `Only ${product.stock} left in stock`
+        })
+      }
+      item.quantity = Number(quantity);
+    }
+
+    await cart.save();
+    await cart.populate("items.product", "name price stock");
+
+    return res.status(200).json({ success: true, data: cart });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    })
+  }
+}
