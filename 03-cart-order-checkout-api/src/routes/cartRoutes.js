@@ -9,4 +9,6 @@ router.get("/:userId", getCart);
 
 router.patch("/:userId/items/:productId", updateCartItem);
 
+router.delete("/:userId/items/:productId", removeCartItem);
+
 export default router; 
