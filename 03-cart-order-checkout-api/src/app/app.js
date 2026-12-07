@@ -1,6 +1,7 @@
 import express from "express";
 import Product from "../models/Product.js";
 import cartRoutes from "../routes/cartRoutes.js";
+import orderRoutes from "../routes/orderRoutes.js"
 
 const app = express();
 
@@ -21,6 +22,8 @@ app.get("/api/products", async (req, res) => {
 });
 
 app.use("/api/cart", cartRoutes);
+
+app.use("/api/orders", orderRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
