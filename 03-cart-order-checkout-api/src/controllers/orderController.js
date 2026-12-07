@@ -11,7 +11,6 @@ export const checkoutOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: "Cart is empty" });
     }
 
-  
     for (const item of cart.items) {
       if (!item.product || item.quantity > item.product.stock) {
         return res.status(400).json({
@@ -21,7 +20,6 @@ export const checkoutOrder = async (req, res) => {
       }
     }
 
-    
     let totalAmount = 0;
     const orderItems = [];
 
@@ -57,6 +55,18 @@ export const checkoutOrder = async (req, res) => {
     await cart.save();
 
     return res.status(201).json({ success: true, data: order });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getUserOrders = async (req, res) => {
+  try {
+    const orders = await Order.find({ userId: req.params.userId })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({ success: true, data: orders });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
