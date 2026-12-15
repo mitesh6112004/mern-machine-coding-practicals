@@ -9,6 +9,7 @@ const connectDB = async () => {
         
     } catch (error) {
         console.error("Database Connection Error: ", error.messages);
+        process.exit(1);
     }
 }
 
