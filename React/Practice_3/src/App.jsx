@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import InputTimer from "./components/InputTimer";
+import ShowTimer from "./components/ShowTimer";
 
 
 const App = () => {
@@ -93,75 +95,19 @@ const App = () => {
       <div className="flex flex-col items-center gap-7 mt-4">
         <h1 className="heading">Countdown Timer</h1>
         {!isStart && (
-          <div className="input_timers flex flex-col gap-5">
-            <div className="flex gap-3 ">
-              <input
-                onChange={handleInput}
-                id="hr"
-                className="border-2 text-center font-bold p-2"
-                type="text"
-                placeholder="HH"
-              />
-              <input
-                onChange={handleInput}
-                id="min"
-                className="border-2 text-center font-bold p-2"
-                type="text"
-                placeholder="MM"
-              />
-              <input
-                onChange={handleInput}
-                id="sec"
-                className="sec border-2 text-center font-bold p-2"
-                type="text"
-                placeholder="SS"
-              />
-            </div>
-
-            <button
-              onClick={handleStart}
-              className="bg-purple-500 self-center py-2 px-6 rounded-2xl font-bold cursor-pointer"
-            >
-              Start
-            </button>
-          </div>
+          <InputTimer handleInput={handleInput} handleStart={handleStart} />
         )}
 
         {isStart && (
-          <div>
-            <div className="countdown flex flex-col items-center gap-6">
-              <div className="flex gap-3 text-7xl">
-                <div>{hours < 10 ? `0${hours}` : hours}</div>
-                <span>:</span>
-                <div>{minutes < 10 ? `0${minutes}` : minutes}</div>
-                <span>:</span>
-                <div>{second < 10 ? `0${second}` : second}</div>
-              </div>
-              <div className="flex gap-4">
-                {isPaused ? (
-                  <button
-                    onClick={handleResume}
-                    className="bg-purple-500 self-center py-2 px-6 rounded-2xl font-bold cursor-pointer"
-                  >
-                    Resume
-                  </button>
-                ) : (
-                  <button
-                    onClick={handlePause}
-                    className="bg-purple-500 self-center py-2 px-6 rounded-2xl font-bold cursor-pointer"
-                  >
-                    Pause
-                  </button>
-                )}
-                <button
-                  onClick={handleReset}
-                  className="bg-purple-500 self-center py-2 px-6 rounded-2xl font-bold cursor-pointer"
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
+          <ShowTimer
+            hours={hours}
+            minutes={minutes}
+            second={second}
+            isPaused={isPaused}
+            handleResume={handleResume}
+            handlePause={handlePause}
+            handleReset={handleReset}
+          />
         )}
       </div>
     </div>
